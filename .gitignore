@@ -33,3 +33,18 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Database backups
+*.dump
+*.sql.gz
+
+# Uploaded ZIP files
+*.zip
+
+# Generated reports
+reports/*.html
+reports/*.json
+
+# Runtime storage
+storage/
+uploads/
