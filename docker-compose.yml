@@ -1,0 +1,76 @@
+
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: impact_mapper_db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: impact_mapper
+      POSTGRES_USER: impact_user
+      POSTGRES_PASSWORD: impact_password
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U impact_user -d impact_mapper"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: impact_mapper_backend
+    restart: unless-stopped
+
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: impact_mapper
+      DB_USER: impact_user
+      DB_PASSWORD: impact_password
+      UPLOAD_ROOT: /app/storage/uploads
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - uploads_data:/app/storage/uploads
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+      args:
+        VITE_API_URL: http://localhost:8000
+
+    container_name: impact_mapper_frontend
+    restart: unless-stopped
+
+    ports:
+      - "5173:80"
+
+    depends_on:
+      - backend
+
+volumes:
+
+  postgres_data:
+    external: true
+    name: database-change-impact-mapper_postgres_data
+
+  uploads_data:
+    name: database-change-impact-mapper_uploads_data
